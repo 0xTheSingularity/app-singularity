@@ -16,7 +16,6 @@ TOKEN_PROGRAM = Pubkey.from_string("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
 LAMPORTS_PER_SING = 1_000_000_000
 
 
-
 def fixed_address(label: str) -> Pubkey:
     """A fixed address that only these tests use."""
     return Pubkey(hashlib.sha256(label.encode()).digest())

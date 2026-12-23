@@ -57,9 +57,7 @@ class SingularityClient:
         return self.backend.exchange(cla=CLA, ins=Ins.GET_APP_NAME, p1=P1.START, p2=P2.LAST)
 
     def get_public_key(self, path: str) -> bytes:
-        rapdu = self.backend.exchange(
-            cla=CLA, ins=Ins.GET_PUBLIC_KEY, p1=P1.START, p2=P2.LAST, data=pack_derivation_path(path)
-        )
+        rapdu = self.backend.exchange(cla=CLA, ins=Ins.GET_PUBLIC_KEY, p1=P1.START, p2=P2.LAST, data=pack_derivation_path(path))
         return rapdu.data
 
     @contextmanager
@@ -75,9 +73,7 @@ class SingularityClient:
         chunks = split(pack_derivation_path(path) + message)
         for index, chunk in enumerate(chunks[:-1]):
             self.backend.exchange(cla=CLA, ins=Ins.SIGN_TX, p1=index, p2=P2.MORE, data=chunk)
-        with self.backend.exchange_async(
-            cla=CLA, ins=Ins.SIGN_TX, p1=len(chunks) - 1, p2=P2.LAST, data=chunks[-1]
-        ) as response:
+        with self.backend.exchange_async(cla=CLA, ins=Ins.SIGN_TX, p1=len(chunks) - 1, p2=P2.LAST, data=chunks[-1]) as response:
             yield response
 
     def get_async_response(self) -> RAPDU | None:
