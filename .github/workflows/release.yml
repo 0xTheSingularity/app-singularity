@@ -1,23 +1,90 @@
 name: GitHub release
+
+# Builds the app for every device, publishes the ELF files as a GitHub release, then attaches the
+# sideload installers. A manual run publishes an existing tag, for example after a failed tag run.
+#
+# This does not use LedgerHQ's reusable_app_release.yml: with a single use case, its download step
+# unpacks the binaries without the app_binaries-<use_case> folder that its copy loop expects, so it
+# publishes nothing.
+
 on:
   push:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing version tag to build and publish, such as 0.1.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
-  github-release:
-    name: GitHub release using the reusable workflow
-    # Must cover every permission reusable_app_release.yml declares, including its job-level ones.
+  build:
+    name: Build application using the reusable workflow
+    # Must cover every permission reusable_build.yml declares, even those it only uses on pull requests.
     permissions:
-      contents: write       # Needed to create the GitHub release
-      actions: write        # Needed for upload-artifact
-      pull-requests: write  # Needed for the nested reusable_build.yml call
-      packages: read        # Needed to pull the app-builder image
-    uses: LedgerHQ/ledger-app-workflows/.github/workflows/reusable_app_release.yml@v1
-    if: startsWith(github.ref, 'refs/tags/')
+      contents: read
+      actions: write
+      pull-requests: write
+      packages: read  # Needed to pull the app-builder image
+    uses: LedgerHQ/ledger-app-workflows/.github/workflows/reusable_build.yml@v1
     with:
-      app_ref_name: ${{ github.ref_name }}
-      builder: 'ledger-app-builder'
+      app_branch_name: ${{ inputs.tag || github.ref_name }}
+      upload_app_binaries_artifact: app_binaries
+      builder: ledger-app-builder
+
+  github-release:
+    name: Create GitHub release with ELF binaries
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Check that the tag matches the Cargo.toml version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          if [ "${version}" != "${TAG}" ]; then
+            echo "::error::Tag ${TAG} does not match Cargo.toml version ${version}"
+            exit 1
+          fi
+
+      - name: Download app binaries
+        uses: actions/download-artifact@v8
+        with:
+          name: app_binaries
+          path: binaries
+
+      - name: Name the ELF files app-<tag>-<device>.elf
+        run: |
+          mkdir release_assets
+          for release_dir in binaries/*/release; do
+            device=$(basename "$(dirname "${release_dir}")")
+            cp "${release_dir}/app-singularity" "release_assets/app-${TAG}-${device}.elf"
+          done
+          ls -l release_assets
+          test -n "$(ls release_assets)"
+
+      - name: Create the release
+        run: |
+          if gh release view "${TAG}" > /dev/null 2>&1; then
+            gh release upload "${TAG}" release_assets/* --clobber
+          else
+            gh release create "${TAG}" release_assets/* --verify-tag --title "${TAG}" --generate-notes
+          fi
 
   sideload-installer:
     name: Attach the sideload installers to the release
@@ -34,4 +101,4 @@ jobs:
     with:
       # Package the exact binaries published by github-release rather than rebuilding them.
       binaries_artifact: app_binaries
-      release_tag: ${{ github.ref_name }}
+      release_tag: ${{ inputs.tag || github.ref_name }}
