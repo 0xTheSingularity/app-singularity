@@ -1,0 +1,11 @@
+[package]
+name = "eto-message"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Zero-copy parser for Singularity (ETO) transaction messages, shared by the Ledger app and its host tests."
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"

@@ -1,0 +1,29 @@
+[package]
+name = "app-singularity"
+version = "0.1.0"
+authors = ["The Singularity"]
+edition = "2021"
+license = "Apache-2.0"
+
+[dependencies]
+ledger_device_sdk = { version = "1.48.0", features = ["io_new", "sys"] }
+eto-message = { path = "parser" }
+
+[features]
+default = ["ledger_device_sdk/nano_nbgl"]
+debug = ["ledger_device_sdk/debug"]
+
+[package.metadata.ledger]
+curve = ["ed25519"]
+flags = "0"
+# SVM addresses: SLIP-10 Ed25519, every component hardened.
+path = ["44'/501'"]
+name = "Singularity"
+nanosplus = { icon = "icons/singularity_14x14.gif" }
+nanox = { icon = "icons/singularity_14x14.gif" }
+stax = { icon = "icons/singularity_32x32.gif" }
+flex = { icon = "icons/singularity_40x40.gif" }
+apex_p = { icon = "icons/singularity_32x32.png" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(ledger_device, values("apex_p", "stax", "flex", "nanox", "nanosplus"))'] }

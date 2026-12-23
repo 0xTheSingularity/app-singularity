@@ -1,0 +1,5 @@
+pytest
+ragger[speculos,ledgerwallet]>=1.45.0
+solders>=0.21
+pynacl>=1.5
+tomli>=2.0.1
