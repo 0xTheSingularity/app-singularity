@@ -51,10 +51,19 @@ pub fn verify_address(comm: &mut Comm, address: &Pubkey) -> bool {
 }
 
 /// Text fields of a review, in display order.
-#[derive(Default)]
 pub struct Fields(Vec<(&'static str, String)>);
 
 impl Fields {
+    /// Starts every review with a warning that the message is valid on Solana too, where it
+    /// spends SOL and Solana tokens. A OneBook call is no exception: Solana does not have that
+    /// program, but it charges the fee, which the message sets, for a program it cannot load.
+    pub fn new() -> Self {
+        let mut fields = Self(Vec::new());
+        // Touch screens break lines inside words, so each line must fit the narrowest screen.
+        fields.push("Network", "Singularity or Solana\n(cannot tell which)");
+        fields
+    }
+
     fn push(&mut self, name: &'static str, value: impl Into<String>) {
         self.0.push((name, value.into()));
     }

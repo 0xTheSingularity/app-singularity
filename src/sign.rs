@@ -43,7 +43,7 @@ pub fn handler_sign_tx<'a>(
         return Err(AppSW::NotASigner);
     }
 
-    let mut fields = Fields::default();
+    let mut fields = Fields::new();
     let mut review = if message.num_instructions() <= MAX_CLEAR_INSTRUCTIONS {
         Review::Clear
     } else {
@@ -71,7 +71,7 @@ pub fn handler_sign_tx<'a>(
         Sha2_256::new()
             .hash(message_bytes, &mut hash)
             .map_err(|_| AppSW::TxHashFail)?;
-        fields = Fields::default();
+        fields = Fields::new();
         fields.blind(&hash, &signer);
     }
     if *message.fee_payer() != signer {

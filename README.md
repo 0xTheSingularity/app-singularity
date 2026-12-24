@@ -12,6 +12,10 @@ ETO transactions use the Solana message format, so the app signs the exact messa
 Ed25519 under `m/44'/501'`. The wire protocol and what each instruction shows are in
 [doc/APDU.md](doc/APDU.md).
 
+**A transaction signed for Singularity can also be valid on Solana**, because both chains use the
+same keys and message format and the device cannot tell them apart. The review says so. Do not
+hold SOL or Solana tokens on a key that you use with this app.
+
 ## Layout
 
 | Path | What it is |

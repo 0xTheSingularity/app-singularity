@@ -32,7 +32,8 @@ pub const PUBKEY_LEN: usize = 32;
 /// An account address.
 pub type Pubkey = [u8; PUBKEY_LEN];
 
-/// Ticker of the native coin.
-pub const NATIVE_TICKER: &str = "SING";
-/// Decimals of the native coin: one SING is 10^9 lamports.
+/// Ticker of the native coin. Every message is also valid on Solana, where the same transfer
+/// moves SOL.
+pub const NATIVE_TICKER: &str = "SING or SOL";
+/// Decimals of the native coin: one SING is 10^9 lamports. SOL has the same.
 pub const NATIVE_DECIMALS: u8 = 9;

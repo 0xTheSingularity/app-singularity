@@ -115,7 +115,7 @@ pub enum OneBookCommand {
 /// An instruction the app can show in full.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instruction<'a> {
-    /// Moves `lamports` of SING.
+    /// Moves `lamports` of the native coin: SING, or SOL if the message is executed on Solana.
     Transfer {
         from: &'a Pubkey,
         to: &'a Pubkey,
