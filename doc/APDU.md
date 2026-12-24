@@ -56,6 +56,13 @@ checks that the key of the path is one of its signers (`0xB00D` otherwise). It t
 
 The fee payer is shown whenever it is not the signing key.
 
+**The device cannot tell Singularity from Solana.** Both chains use the same keys and message
+format, and a message does not name its chain, so a transfer of SING is also a valid transfer of
+SOL. Every review therefore starts with a `Network` field that says so, and native amounts are
+in `SING or SOL`. The exception is a message shown in full that has a OneBook instruction: no
+other chain has that program and Solana would refuse the whole message, so the field is left out
+and amounts are in `SING`.
+
 Response, after the user approves: the 64-byte Ed25519 signature of the message. A refusal
 returns `0x6985`.
 
@@ -63,7 +70,7 @@ returns `0x6985`.
 
 | Program | Instructions | Shown |
 |---|---|---|
-| System | Transfer (canonical 4-byte tag only) | Amount in SING (9 decimals), recipient, sender |
+| System | Transfer (canonical 4-byte tag only) | Amount in SING or SOL (9 decimals), recipient, sender |
 | System | AdvanceNonceAccount | Nonce account, nonce authority |
 | Compute Budget | RequestHeapFrame, SetComputeUnitLimit, SetComputeUnitPrice, SetLoadedAccountsDataSizeLimit | The value |
 | SPL Token, Token-2022 | TransferChecked with a single owner | Amount with the mint's decimals, mint, destination and source token accounts, owner |

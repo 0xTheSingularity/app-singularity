@@ -21,9 +21,9 @@ mod message;
 pub use amount::{format_amount, AmountString, MAX_DECIMALS};
 pub use base58::{encode_pubkey, Base58Pubkey};
 pub use instruction::{
-    decode, Instruction, OneBookCommand, OrderId, Side, TimeInForce, TokenProgram,
-    COMPUTE_BUDGET_PROGRAM_ID, ONEBOOK_PROGRAM_ID, RECENT_BLOCKHASHES_SYSVAR_ID, SYSTEM_PROGRAM_ID,
-    TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID,
+    decode, runs_only_on_singularity, Instruction, OneBookCommand, OrderId, Side, TimeInForce,
+    TokenProgram, COMPUTE_BUDGET_PROGRAM_ID, ONEBOOK_PROGRAM_ID, RECENT_BLOCKHASHES_SYSVAR_ID,
+    SYSTEM_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID,
 };
 pub use message::{CompiledInstruction, Instructions, Message, ParseError, Version};
 
@@ -34,5 +34,7 @@ pub type Pubkey = [u8; PUBKEY_LEN];
 
 /// Ticker of the native coin.
 pub const NATIVE_TICKER: &str = "SING";
-/// Decimals of the native coin: one SING is 10^9 lamports.
+/// Ticker shown when the message is also valid on Solana, where the same transfer moves SOL.
+pub const NATIVE_TICKER_ANY_CHAIN: &str = "SING or SOL";
+/// Decimals of the native coin: one SING is 10^9 lamports. SOL has the same.
 pub const NATIVE_DECIMALS: u8 = 9;

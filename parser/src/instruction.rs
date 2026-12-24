@@ -115,7 +115,7 @@ pub enum OneBookCommand {
 /// An instruction the app can show in full.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instruction<'a> {
-    /// Moves `lamports` of SING.
+    /// Moves `lamports` of the native coin: SING, or SOL if the message is executed on Solana.
     Transfer {
         from: &'a Pubkey,
         to: &'a Pubkey,
@@ -203,6 +203,16 @@ pub fn decode<'a>(msg: &Message<'a>, ix: &CompiledInstruction<'a>) -> Option<Ins
         ONEBOOK_PROGRAM_ID => decode_onebook(msg, ix),
         _ => None,
     }
+}
+
+/// True if only Singularity can execute `msg`, because it calls OneBook at the top level.
+///
+/// Singularity and Solana share keys and message format, and a message names no chain. Solana
+/// refuses a message as a whole when one of its programs does not exist there, and nobody can
+/// deploy a program at the OneBook address: it is a hash, not a key pair.
+pub fn runs_only_on_singularity(msg: &Message<'_>) -> bool {
+    msg.instructions()
+        .any(|ix| msg.key(usize::from(ix.program_id_index)) == Some(&ONEBOOK_PROGRAM_ID))
 }
 
 fn decode_system<'a>(msg: &Message<'a>, ix: &CompiledInstruction<'a>) -> Option<Instruction<'a>> {

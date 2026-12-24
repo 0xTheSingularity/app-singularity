@@ -4,7 +4,7 @@ use crate::settings::Settings;
 use alloc::{format, string::String, vec::Vec};
 use eto_message::{
     encode_pubkey, format_amount, Instruction, OneBookCommand, OrderId, Pubkey, Side, TimeInForce,
-    TokenProgram, NATIVE_DECIMALS, NATIVE_TICKER,
+    TokenProgram, NATIVE_DECIMALS,
 };
 use ledger_device_sdk::include_gif;
 use ledger_device_sdk::io::Comm;
@@ -63,13 +63,19 @@ impl Fields {
         self.push(name, encode_pubkey(key).as_str());
     }
 
-    /// Adds the fields of `ix`. Returns `None` if an amount cannot be formatted: the
-    /// transaction must then be refused, not shown without it.
-    pub fn instruction(&mut self, ix: &Instruction) -> Option<()> {
+    /// Warns that the message is valid on Solana too, where it spends SOL and Solana tokens.
+    pub fn any_chain(&mut self) {
+        // Touch screens break lines inside words, so each line must fit the narrowest screen.
+        self.push("Network", "Singularity or Solana\n(cannot tell which)");
+    }
+
+    /// Adds the fields of `ix`, with native amounts in `ticker`. Returns `None` if an amount
+    /// cannot be formatted: the transaction must then be refused, not shown without it.
+    pub fn instruction(&mut self, ix: &Instruction, ticker: &str) -> Option<()> {
         match *ix {
             Instruction::Transfer { from, to, lamports } => {
                 let amount = format_amount(lamports, NATIVE_DECIMALS)?;
-                self.push("Send", format!("{} {}", amount.as_str(), NATIVE_TICKER));
+                self.push("Send", format!("{} {ticker}", amount.as_str()));
                 self.address("To", to);
                 self.address("From", from);
             }
