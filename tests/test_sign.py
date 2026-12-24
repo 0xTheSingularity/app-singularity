@@ -98,15 +98,6 @@ def test_sign_onebook_cancel(backend, scenario_navigator):
     assert_valid(signer, message, sign_and_approve(client, scenario_navigator, message))
 
 
-def test_sign_transfer_with_onebook_order(backend, scenario_navigator):
-    """Solana refuses a message that calls OneBook, so this one is shown as SING only."""
-    client = SingularityClient(backend)
-    signer = device_key(client)
-    cancel = m.onebook_command(signer, m.CANCEL, account=17, nonce=100, order_slot=3, order_generation=8)
-    message = m.message(signer, m.sing_transfer(signer, 1_500_000_000), cancel)
-    assert_valid(signer, message, sign_and_approve(client, scenario_navigator, message))
-
-
 def test_sign_message_in_several_chunks(backend, scenario_navigator):
     client = SingularityClient(backend)
     signer = device_key(client)

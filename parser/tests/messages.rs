@@ -200,22 +200,6 @@ fn onebook_commands() {
 }
 
 #[test]
-fn only_a_onebook_call_ties_a_message_to_singularity() {
-    let bound = |name: &str| runs_only_on_singularity(&Message::parse(&vector(name)).unwrap());
-    assert!(bound("onebook_cancel"));
-    assert!(bound("transfer_and_onebook_cancel"));
-    // Solana accepts these as they are.
-    for name in [
-        "sing_transfer",
-        "v0_transfer",
-        "budget_and_transfer",
-        "token_transfer_checked",
-    ] {
-        assert!(!bound(name), "{name}");
-    }
-}
-
-#[test]
 fn onebook_frames_the_runtime_refuses_are_not_clear_signed() {
     for name in [
         "onebook_deposit",

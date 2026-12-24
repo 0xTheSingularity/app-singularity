@@ -59,9 +59,8 @@ The fee payer is shown whenever it is not the signing key.
 **The device cannot tell Singularity from Solana.** Both chains use the same keys and message
 format, and a message does not name its chain, so a transfer of SING is also a valid transfer of
 SOL. Every review therefore starts with a `Network` field that says so, and native amounts are
-in `SING or SOL`. The exception is a message shown in full that has a OneBook instruction: no
-other chain has that program and Solana would refuse the whole message, so the field is left out
-and amounts are in `SING`.
+in `SING or SOL`. This includes OneBook orders: Solana does not have that program, but it still
+charges the fee payer when a message calls a program that it cannot load.
 
 Response, after the user approves: the 64-byte Ed25519 signature of the message. A refusal
 returns `0x6985`.

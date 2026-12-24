@@ -4,7 +4,7 @@ use crate::settings::Settings;
 use alloc::{format, string::String, vec::Vec};
 use eto_message::{
     encode_pubkey, format_amount, Instruction, OneBookCommand, OrderId, Pubkey, Side, TimeInForce,
-    TokenProgram, NATIVE_DECIMALS,
+    TokenProgram, NATIVE_DECIMALS, NATIVE_TICKER,
 };
 use ledger_device_sdk::include_gif;
 use ledger_device_sdk::io::Comm;
@@ -51,10 +51,19 @@ pub fn verify_address(comm: &mut Comm, address: &Pubkey) -> bool {
 }
 
 /// Text fields of a review, in display order.
-#[derive(Default)]
 pub struct Fields(Vec<(&'static str, String)>);
 
 impl Fields {
+    /// Starts every review with a warning that the message is valid on Solana too, where it
+    /// spends SOL and Solana tokens. A OneBook call is no exception: Solana does not have that
+    /// program, but it charges the fee, which the message sets, for a program it cannot load.
+    pub fn new() -> Self {
+        let mut fields = Self(Vec::new());
+        // Touch screens break lines inside words, so each line must fit the narrowest screen.
+        fields.push("Network", "Singularity or Solana\n(cannot tell which)");
+        fields
+    }
+
     fn push(&mut self, name: &'static str, value: impl Into<String>) {
         self.0.push((name, value.into()));
     }
@@ -63,19 +72,13 @@ impl Fields {
         self.push(name, encode_pubkey(key).as_str());
     }
 
-    /// Warns that the message is valid on Solana too, where it spends SOL and Solana tokens.
-    pub fn any_chain(&mut self) {
-        // Touch screens break lines inside words, so each line must fit the narrowest screen.
-        self.push("Network", "Singularity or Solana\n(cannot tell which)");
-    }
-
-    /// Adds the fields of `ix`, with native amounts in `ticker`. Returns `None` if an amount
-    /// cannot be formatted: the transaction must then be refused, not shown without it.
-    pub fn instruction(&mut self, ix: &Instruction, ticker: &str) -> Option<()> {
+    /// Adds the fields of `ix`. Returns `None` if an amount cannot be formatted: the
+    /// transaction must then be refused, not shown without it.
+    pub fn instruction(&mut self, ix: &Instruction) -> Option<()> {
         match *ix {
             Instruction::Transfer { from, to, lamports } => {
                 let amount = format_amount(lamports, NATIVE_DECIMALS)?;
-                self.push("Send", format!("{} {ticker}", amount.as_str()));
+                self.push("Send", format!("{} {}", amount.as_str(), NATIVE_TICKER));
                 self.address("To", to);
                 self.address("From", from);
             }

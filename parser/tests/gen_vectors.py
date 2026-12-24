@@ -115,7 +115,6 @@ legacy(
 )
 legacy("onebook_register", onebook(struct.pack("<B3sI", 2, b"\0\0\0", 17), binding_writable=True))
 legacy("onebook_deposit", onebook(onebook_frame(4, account=17, nonce=1, qty=5)))
-legacy("transfer_and_onebook_cancel", sing_transfer(5), onebook(onebook_frame(2, account=1, nonce=1, slot=3, gen=8)))
 legacy("onebook_place_bad_flags", onebook(onebook_frame(1, account=1, nonce=1, flags=2, qty=1)))
 legacy("onebook_place_writable_binding", onebook(onebook_frame(1, account=1, nonce=1, qty=1), binding_writable=True))
 legacy("onebook_cancel_with_price", onebook(onebook_frame(2, account=1, nonce=1, price=1)))

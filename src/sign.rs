@@ -4,9 +4,7 @@ use crate::keys::{public_key, Bip32Path};
 use crate::settings::Settings;
 use crate::ui::{self, Fields};
 use crate::AppSW;
-use eto_message::{
-    decode, runs_only_on_singularity, Message, NATIVE_TICKER, NATIVE_TICKER_ANY_CHAIN,
-};
+use eto_message::{decode, Message};
 use ledger_device_sdk::hash::{sha2::Sha2_256, HashInit};
 use ledger_device_sdk::io::{Comm, CommandResponse};
 use ledger_device_sdk::nbgl::NbglStatus;
@@ -45,26 +43,20 @@ pub fn handler_sign_tx<'a>(
         return Err(AppSW::NotASigner);
     }
 
-    let mut fields = Fields::default();
+    let mut fields = Fields::new();
     let mut review = if message.num_instructions() <= MAX_CLEAR_INSTRUCTIONS {
         Review::Clear
     } else {
         Review::Blind
     };
     if let Review::Clear = review {
-        let ticker = if runs_only_on_singularity(&message) {
-            NATIVE_TICKER
-        } else {
-            fields.any_chain();
-            NATIVE_TICKER_ANY_CHAIN
-        };
         for ix in message.instructions() {
             let Some(instruction) = decode(&message, &ix) else {
                 review = Review::Blind;
                 break;
             };
             fields
-                .instruction(&instruction, ticker)
+                .instruction(&instruction)
                 .ok_or(AppSW::TxDisplayFail)?;
         }
     }
@@ -79,8 +71,7 @@ pub fn handler_sign_tx<'a>(
         Sha2_256::new()
             .hash(message_bytes, &mut hash)
             .map_err(|_| AppSW::TxHashFail)?;
-        fields = Fields::default();
-        fields.any_chain();
+        fields = Fields::new();
         fields.blind(&hash, &signer);
     }
     if *message.fee_payer() != signer {

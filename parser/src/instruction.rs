@@ -205,16 +205,6 @@ pub fn decode<'a>(msg: &Message<'a>, ix: &CompiledInstruction<'a>) -> Option<Ins
     }
 }
 
-/// True if only Singularity can execute `msg`, because it calls OneBook at the top level.
-///
-/// Singularity and Solana share keys and message format, and a message names no chain. Solana
-/// refuses a message as a whole when one of its programs does not exist there, and nobody can
-/// deploy a program at the OneBook address: it is a hash, not a key pair.
-pub fn runs_only_on_singularity(msg: &Message<'_>) -> bool {
-    msg.instructions()
-        .any(|ix| msg.key(usize::from(ix.program_id_index)) == Some(&ONEBOOK_PROGRAM_ID))
-}
-
 fn decode_system<'a>(msg: &Message<'a>, ix: &CompiledInstruction<'a>) -> Option<Instruction<'a>> {
     // ETO also accepts an older encoding with a one-byte tag; only the canonical Solana encoding
     // is recognised, so a legacy frame cannot be shown as something else.
